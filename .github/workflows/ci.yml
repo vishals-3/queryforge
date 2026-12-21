@@ -1,0 +1,19 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        build_type: [Release, Asan]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: |
+          if [ "${{ matrix.build_type }}" = "Asan" ]; then
+            cmake -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined"
+          else
+            cmake -B build -DCMAKE_BUILD_TYPE=Release
+          fi
+      - run: cmake --build build -j
+      - run: ctest --test-dir build --output-on-failure
